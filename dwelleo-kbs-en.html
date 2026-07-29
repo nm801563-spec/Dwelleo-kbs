@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Dwelleo · Property Listing QA Knowledge Base</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#122A46;
+    --navy-2:#1D3E63;
+    --navy-3:#0C1E33;
+    --cream:#F5F1E7;
+    --cream-2:#ECE5D3;
+    --paper:#FBF9F3;
+    --teal:#3E7C72;
+    --teal-2:#2E5E56;
+    --gold:#B4893F;
+    --terracotta:#B14E30;
+    --ink:#1C2430;
+    --ink-soft:#5B6473;
+    --line:#DDD5BF;
+    --line-soft:#E8E2D2;
+    --shadow: 0 10px 30px -12px rgba(18,42,70,.25);
+    --radius: 14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    background:var(--cream);
+    color:var(--ink);
+    font-family:'IBM Plex Sans Arabic','Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background: var(--gold); color:#fff; }
+
+  .en, .mixed{ direction:ltr; unicode-bidi:plaintext; text-align:start; }
+  [dir]{ unicode-bidi: plaintext; }
+
+  /* ---------- App shell ---------- */
+  .shell{ min-height:100vh; display:flex; flex-direction:column; }
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    background:var(--navy-3);
+    color:var(--cream);
+    padding:14px 22px;
+    display:flex; align-items:center; gap:16px;
+    position:sticky; top:0; z-index:40;
+    border-bottom:1px solid rgba(255,255,255,.06);
+  }
+  .brand{ display:flex; align-items:center; gap:10px; flex-shrink:0; }
+  .seal{ width:38px; height:38px; flex-shrink:0; }
+  .brand-text{ line-height:1.15; }
+  .brand-text .name{
+    font-family:'Fraunces',serif; font-weight:600; font-size:17px; letter-spacing:.3px;
+    color:#fff;
+  }
+  .brand-text .sub{ font-size:11.5px; color:#B9C4D3; margin-top:1px; }
+
+  .search-wrap{ flex:1; max-width:520px; position:relative; }
+  .search-wrap input{
+    width:100%; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14);
+    color:#fff; border-radius:999px; padding:10px 40px 10px 16px; font-size:13.5px;
+    font-family:inherit; outline:none; transition:.15s;
+  }
+  .search-wrap input::placeholder{ color:#93A1B4; }
+  .search-wrap input:focus{ border-color:var(--gold); background:rgba(255,255,255,.12); }
+  .search-wrap svg{ position:absolute; inset-inline-end:14px; top:50%; transform:translateY(-50%); width:15px; height:15px; opacity:.6; }
+
+  .mode-switch{ display:flex; align-items:center; gap:8px; flex-shrink:0; }
+  .mode-pill{
+    display:flex; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14);
+    border-radius:999px; padding:3px; gap:2px;
+  }
+  .mode-pill button{
+    border:none; background:transparent; color:#B9C4D3; font-family:inherit; font-size:12.5px;
+    font-weight:600; padding:7px 14px; border-radius:999px; cursor:pointer; transition:.15s;
+    display:flex; align-items:center; gap:6px;
+  }
+  .mode-pill button.active{ background:var(--gold); color:#231506; }
+  .mode-pill button:not(.active):hover{ color:#fff; }
+  .hamburger{
+    display:none; background:transparent; border:1px solid rgba(255,255,255,.2); color:#fff;
+    border-radius:8px; width:36px; height:36px; align-items:center; justify-content:center; cursor:pointer;
+  }
+
+  /* ---------- Layout ---------- */
+  .main-grid{ flex:1; display:flex; align-items:flex-start; }
+  .sidebar{
+    width:280px; flex-shrink:0; background:var(--navy);
+    min-height:calc(100vh - 66px); position:sticky; top:66px;
+    padding:18px 12px 40px; overflow-y:auto;
+  }
+  .sidebar-title{
+    font-size:11px; text-transform:uppercase; letter-spacing:1.2px; color:#8CA0B8;
+    padding:6px 12px 10px; font-weight:600;
+  }
+  .nav-item{
+    display:flex; align-items:flex-start; gap:10px; width:100%; text-align:start;
+    background:transparent; border:none; color:#D7DEE8; padding:10px 12px; border-radius:10px;
+    cursor:pointer; font-family:inherit; margin-bottom:2px; transition:.12s;
+  }
+  .nav-item:hover{ background:rgba(255,255,255,.06); }
+  .nav-item.active{ background:var(--teal); color:#fff; }
+  .nav-num{
+    font-family:'Fraunces',serif; font-weight:600; font-size:13px; flex-shrink:0;
+    width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    background:rgba(255,255,255,.1); color:#EADFC5;
+  }
+  .nav-item.active .nav-num{ background:rgba(255,255,255,.22); color:#fff; }
+  .nav-labels{ min-width:0; }
+  .nav-labels .en-title{ font-size:12.5px; font-weight:600; color:#fff; direction:ltr; text-align:start; line-height:1.35; }
+  .nav-item:not(.active) .nav-labels .en-title{ color:#E4E9F0; }
+  .nav-labels .ar-title{ font-size:11px; color:#9FB0C4; margin-top:2px; }
+  .nav-item.active .nav-labels .ar-title{ color:#DCEDE9; }
+  .note-badge{
+    margin-inline-start:auto; background:var(--gold); color:#231506; font-size:10px; font-weight:700;
+    border-radius:999px; padding:1px 7px; flex-shrink:0; align-self:center;
+  }
+
+  .content{ flex:1; min-width:0; padding:28px 32px 90px; max-width:920px; margin:0 auto; }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    background:linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+    border-radius:18px; padding:30px 30px; color:#fff; margin-bottom:26px;
+    position:relative; overflow:hidden;
+  }
+  .hero::after{
+    content:""; position:absolute; inset-inline-end:-40px; top:-40px; width:220px; height:220px;
+    border-radius:50%; border:1px solid rgba(255,255,255,.08); pointer-events:none;
+  }
+  .hero::before{
+    content:""; position:absolute; inset-inline-end:20px; bottom:-60px; width:160px; height:160px;
+    border-radius:50%; border:1px solid rgba(255,255,255,.06); pointer-events:none;
+  }
+  .hero-eyebrow{ font-size:12px; letter-spacing:1.5px; color:var(--gold); font-weight:700; text-transform:uppercase; }
+  .hero h1{ font-family:'Fraunces',serif; font-weight:600; font-size:26px; margin:8px 0 10px; }
+  .hero p{ color:#C7D2E0; font-size:13.5px; line-height:1.8; max-width:60ch; margin:0; }
+
+  /* ---------- Section header ---------- */
+  .section-head{ display:flex; align-items:center; gap:14px; margin:36px 0 6px; }
+  .section-head .badge{
+    font-family:'Fraunces',serif; font-weight:600; font-size:20px; color:var(--paper);
+    background:var(--teal); width:44px; height:44px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .section-head h2{ font-family:'Fraunces',serif; font-weight:600; font-size:21px; margin:0; direction:ltr; text-align:start; color:var(--navy); }
+  .section-head .ar-sub{ font-size:12.5px; color:var(--ink-soft); margin-top:2px; }
+  .section-intro{ color:var(--ink-soft); font-size:13.5px; line-height:1.85; margin:10px 0 0 58px; direction:ltr; text-align:start; }
+
+  /* ---------- Subsection card ---------- */
+  .card{
+    background:var(--paper); border:1px solid var(--line-soft); border-radius:var(--radius);
+    padding:20px 22px; margin:16px 0 16px 58px; box-shadow:var(--shadow);
+  }
+  @media (max-width:640px){ .card, .section-intro{ margin-inline-start:0; } }
+  .card-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+  .card-head h3{ font-family:'Fraunces',serif; font-size:15.5px; font-weight:600; color:var(--navy-2); margin:0; direction:ltr; text-align:start; }
+  .add-note-btn{
+    background:none; border:1px dashed var(--teal); color:var(--teal); font-family:inherit;
+    font-size:11.5px; font-weight:600; border-radius:8px; padding:5px 10px; cursor:pointer;
+    display:flex; align-items:center; gap:5px; flex-shrink:0; transition:.15s;
+  }
+  .add-note-btn:hover{ background:var(--teal); color:#fff; }
+
+  .block-p{ font-size:13.5px; line-height:1.85; color:var(--ink); margin:8px 0; direction:ltr; text-align:start; white-space:pre-line; }
+  .block-h3{ font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.6px; color:var(--gold); margin:14px 0 6px; direction:ltr; text-align:start; }
+  ul.block-list{ margin:6px 0; padding-inline-start:20px; direction:ltr; text-align:start; }
+  ul.block-list li{ font-size:13.5px; line-height:1.85; color:var(--ink); margin-bottom:7px; }
+  ul.block-list li::marker{ color:var(--teal); }
+
+  .empty-block{ font-size:12.5px; color:var(--ink-soft); font-style:italic; }
+
+  /* ---------- Notes ---------- */
+  .notes{ margin-top:14px; display:flex; flex-direction:column; gap:8px; }
+  .note{
+    background:#FCF6E6; border:1px solid #E9D9AE; border-radius:10px; padding:10px 12px;
+    font-size:12.5px; line-height:1.75; position:relative; display:flex; gap:8px; align-items:flex-start;
+  }
+  .note .txt{ flex:1; color:#4A3B12; }
+  .note .meta{ font-size:10.5px; color:#8A7538; margin-top:4px; }
+  .note button.del{ background:none; border:none; cursor:pointer; color:#B14E30; opacity:.55; flex-shrink:0; padding:2px; }
+  .note button.del:hover{ opacity:1; }
+
+  .add-note-form{ margin-top:10px; display:none; gap:8px; flex-direction:column; }
+  .add-note-form.open{ display:flex; }
+  .add-note-form textarea{
+    width:100%; min-height:64px; border:1px solid var(--line); border-radius:10px; padding:9px 11px;
+    font-family:inherit; font-size:12.5px; resize:vertical; background:#fff;
+  }
+  .add-note-form .row{ display:flex; gap:8px; justify-content:flex-end; }
+  .add-note-form button{ font-family:inherit; font-size:12px; font-weight:600; border-radius:8px; padding:6px 14px; cursor:pointer; border:none; }
+  .add-note-form .save{ background:var(--teal); color:#fff; }
+  .add-note-form .cancel{ background:var(--line-soft); color:var(--ink); }
+
+  /* ---------- Checklist ---------- */
+  .checklist-item{ display:flex; align-items:flex-start; gap:10px; margin-bottom:9px; cursor:pointer; }
+  .checklist-item .box{
+    width:17px; height:17px; border:1.5px solid var(--teal); border-radius:5px; flex-shrink:0; margin-top:2px;
+    display:flex; align-items:center; justify-content:center; transition:.12s;
+  }
+  .checklist-item.checked .box{ background:var(--teal); }
+  .checklist-item.checked .box svg{ display:block; }
+  .checklist-item .box svg{ display:none; width:11px; height:11px; }
+  .checklist-item span{ font-size:13.5px; line-height:1.7; color:var(--ink); direction:ltr; text-align:start; }
+  .checklist-item.checked span{ color:var(--ink-soft); text-decoration:line-through; }
+
+  /* ---------- Admin gate modal ---------- */
+  .overlay{
+    position:fixed; inset:0; background:rgba(12,30,51,.55); backdrop-filter:blur(2px);
+    display:none; align-items:center; justify-content:center; z-index:100; padding:16px;
+  }
+  .overlay.open{ display:flex; }
+  .modal{
+    background:#fff; border-radius:16px; padding:26px; width:100%; max-width:340px; box-shadow:0 24px 60px -12px rgba(0,0,0,.35);
+    text-align:center;
+  }
+  .modal .seal{ width:46px; height:46px; margin:0 auto 12px; }
+  .modal h3{ font-family:'Fraunces',serif; font-size:17px; margin:0 0 6px; }
+  .modal p{ font-size:12.5px; color:var(--ink-soft); margin:0 0 16px; line-height:1.7; }
+  .modal input{
+    width:100%; border:1px solid var(--line); border-radius:10px; padding:11px 14px; font-size:15px;
+    text-align:center; letter-spacing:4px; font-family:'IBM Plex Mono',monospace; margin-bottom:12px;
+  }
+  .modal .err{ color:var(--terracotta); font-size:11.5px; margin:-6px 0 12px; display:none; }
+  .modal .err.show{ display:block; }
+  .modal .actions{ display:flex; gap:8px; }
+  .modal button{ flex:1; font-family:inherit; font-weight:600; font-size:13px; border-radius:10px; padding:10px; cursor:pointer; border:none; }
+  .modal .go{ background:var(--navy); color:#fff; }
+  .modal .cancel2{ background:var(--line-soft); color:var(--ink); }
+
+  /* ---------- Mobile drawer ---------- */
+  .scrim{ position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:39; display:none; }
+  .scrim.show{ display:block; }
+
+  @media (max-width:900px){
+    .sidebar{
+      position:fixed; top:0; bottom:0; inset-inline-start:0; z-index:50; height:100%;
+      transform:translateX(105%); transition:transform .22s ease; box-shadow:0 0 40px rgba(0,0,0,.3);
+    }
+    html[dir="rtl"] .sidebar.open{ transform:translateX(0); }
+    .sidebar.open{ transform:translateX(0); }
+    .hamburger{ display:flex; }
+    .content{ padding:22px 16px 90px; }
+    .search-wrap{ display:none; }
+    .brand-text .sub{ display:none; }
+  }
+
+  .toast{
+    position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(20px); opacity:0;
+    background:var(--navy-3); color:#fff; padding:11px 20px; border-radius:999px; font-size:12.5px;
+    transition:.25s; z-index:200; pointer-events:none; box-shadow:0 10px 30px rgba(0,0,0,.3);
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  .footer-note{ margin:50px 58px 0; padding-top:18px; border-top:1px solid var(--line); font-size:11.5px; color:var(--ink-soft); }
+  @media (max-width:640px){ .footer-note{ margin-inline-start:0; } }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <header class="topbar">
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="brand">
+      <svg class="seal" viewBox="0 0 60 60">
+        <circle cx="30" cy="30" r="28" fill="none" stroke="#B4893F" stroke-width="1.4"/>
+        <circle cx="30" cy="30" r="23" fill="none" stroke="#B4893F" stroke-width="1"/>
+        <text x="30" y="27" text-anchor="middle" fill="#F5F1E7" font-family="Fraunces, serif" font-size="11" font-weight="600">DWL</text>
+        <text x="30" y="39" text-anchor="middle" fill="#B4893F" font-family="IBM Plex Mono, monospace" font-size="6" letter-spacing="1">QA · KBS</text>
+      </svg>
+      <div class="brand-text">
+        <div class="name">Dwelleo</div>
+        <div class="sub">Property Listing QA Knowledge Base</div>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <input id="searchInput" type="text" placeholder="Search the knowledge base… (e.g. majlis, district, watermark)">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="white" stroke-width="2"/><path d="M21 21l-4.3-4.3" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+    </div>
+    <div class="mode-switch">
+      <div class="mode-pill">
+        <button id="btnAgent" class="active">Agent view</button>
+        <button id="btnAdmin">Admin mode</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="scrim" id="scrim"></div>
+
+  <div class="main-grid">
+    <nav class="sidebar" id="sidebar">
+      <div class="sidebar-title">Contents</div>
+      <div id="navList"></div>
+    </nav>
+
+    <main class="content">
+      <div class="hero">
+        <div class="hero-eyebrow">Quality Assurance Department</div>
+        <h1>Property Listing QA — Knowledge Base Sheet</h1>
+        <p>This guide defines the quality standards, validation rules, and review procedures that Specialist Agents (SA) and QA Reviewers must follow before a property listing is approved and published on the Dwelleo platform.</p>
+      </div>
+      <div id="sectionsRoot"></div>
+      <div class="footer-note en">DWELLEO · Quality Assurance Department — Property Listing Quality Assurance Knowledge Base Sheet (KBS)</div>
+    </main>
+  </div>
+</div>
+
+<div class="overlay" id="pinOverlay">
+  <div class="modal">
+    <svg class="seal" viewBox="0 0 60 60">
+      <circle cx="30" cy="30" r="28" fill="none" stroke="#B4893F" stroke-width="1.4"/>
+      <circle cx="30" cy="30" r="23" fill="none" stroke="#B4893F" stroke-width="1"/>
+      <text x="30" y="27" text-anchor="middle" fill="#122A46" font-family="Fraunces, serif" font-size="11" font-weight="600">DWL</text>
+      <text x="30" y="39" text-anchor="middle" fill="#B4893F" font-family="IBM Plex Mono, monospace" font-size="6" letter-spacing="1">QA · KBS</text>
+    </svg>
+    <h3>Admin sign-in</h3>
+    <p>Enter the admin code to add new notes and cases to the guide. Additions are visible to everyone who opens this link.</p>
+    <input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••">
+    <div class="err" id="pinErr">Incorrect code — please try again.</div>
+    <div class="actions">
+      <button class="cancel2" id="pinCancel">Cancel</button>
+      <button class="go" id="pinGo">Sign in</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= DATA ================= */
+const KBS_DATA = [
+ {
+  "title": "0. Overview",
+  "subsections": [
+   {
+    "title": "Purpose:",
+    "blocks": [
+     {
+      "kind": "p",
+      "text": "This Knowledge Base Sheet (KBS) defines the quality standards, validation rules, and review procedures that Specialist Agents (SA) and QA Reviewers must follow before a property listing is approved and published on the Dwelleo platform. It covers basic information, location, property details, amenities, images, AI image enhancement, description content, logo placement, and the critical conditions under which a listing must be returned to the client."
+     }
+    ]
+   },
+   {
+    "title": "Scope:",
+    "blocks": []
+   }
+  ],
+  "intro": []
+ },
+ {
+  "title": "1. Basic Information Validation",
+  "subsections": [
+   {
+    "title": "1.1 Listing Type (Buy / Rent)",
+    "blocks": [
+     {
+      "kind": "li",
+      "text": "Every listing must be classified as either Buy (Sale) or Rent based on the explicit wording of the advertisement."
+     },
+     {
+      "kind": "li",
+      "text": "If the advertisement uses ambiguous wording (e.g., “for sale or rent”), select the option that matches the primary offer, and flag the listing for clarification if both options appear with separate prices."
+     },
+     {
+      "kind": "p",
+      "text": "Example: External Link:"
+     },
+     {
+      "kind": "p",
+      "text": "شقة للإيجار في شارع المنار 2, حي المنار, مدينة جدة, منطقة مكة المكرمة | تطبيق عقار"
+     }
+    ]
+   }
+  ],
+  "intro": [
+   "Basic information is the foundation of every listing. Any errors at this stage can negatively impact search filters, pricing accuracy, and client trust. Therefore, the SA must carefully verify all the following fields against the original advertisement before moving on to any other validation step."
+  ]
+ },
+ {
+  "title": "2. Location Validation",
+  "subsections": [
+   {
+    "title": "2.1 City",
+    "blocks": [
+     {
+      "kind": "li",
+      "text": "The City field must reflect the actual location of the property, matching an official city name supported by the Dwelleo platform (e.g., Riyadh, Jeddah, Dammam, Khobar, Makkah, Madinah)."
+     },
+     {
+      "kind": "li",
+      "text": "Do not select a city based on the agent's office location or contact phone number area code – use only the property's stated location."
+     }
+    ]
+   },
+   {
+    "title": "2.2 District",
+    "blocks": [
+     {
+      "kind": "li",
+      "text": "Enter the district (حي / منطقة) exactly as stated in the advertisement."
+     },
+     {
+      "kind": "li",
+      "text": "If the district is not explicitly mentioned, leave the field blank – do not guess based on nearby districts, landmarks, or street names."
+     },
+     {
+      "kind": "li",
+      "text": "If the advertisement mentions multiple possible districts (e.g., “on the border of District A and District B”), select the district stated as the primary address, and flag for clarification if ambiguous."
+     }
+    ]
+   },
+   {
+    "title": "2.3 Neighborhood",
+    "blocks": [
+     {
+      "kind": "li",
+      "text": "Neighborhood is a more granular field than district and should only be populated when explicitly stated in the advertisement."
+     },
+     {
+      "kind": "li",
+      "text": "Do not infer a neighborhood from a mentioned landmark, mosque, school, or street name unless the advertisement directly names the neighborhood."
+     }
+    ]
+   },
+   {
+    "title": "2.4 Location Consistency Between Fields and Description",
+    "blocks": [
+     {
+      "kind": "li",
+      "text": "The City, District, and Neighborhood fields must be consistent with any location references mentioned in the free-text description."
+     },
+     {
+      "kind": "li",
+      "text": "If the description references a different district or city than the one entered in the structured fields, this is a Location Mismatch and must be treated as a critical case (see Section 9)."
+     },
+     {
+      "kind": "li",
+      "text": "If the advertisement contains conflicting location information from multiple sources (e.g., title vs. body text), the SA must verify against the most specific and most recently updated source, and flag for clarification if unresolved."
+     },
+     {
+      "kind": "p",
+      "text": "Example:"
+     },
+     {
+      "kind": "p",
+      "text": "https://dwelleo.sa/ar/properties/3149"
+     },
+     {
+      "kind": "p",
+      "text": "● The listing for an apartment for sale in Jeddah shows inconsistent location information, mentioning both “Al Sharafiyah District” and “Al Bawadi District.” This discrepancy must be verified and corrected to ensure accurate location data"
+     },
+     {
+      "kind": "p",
+      "text": ".\n● The listing type (Sale) is clear and consistent; however, it should be confirmed that there is no mention of rental terms anywhere in the full description."
+     },
+     {
+      "kind": "p",
+      "text": "● It is recommended to validate the correct district to avoid misleading search results and to ensure accurate filtering and customer trust."
+     }
+    ]
+   }
+  ],
+  "intro": [
+   "Accurate location data is essential for search relevance and client trust. Location fields must reflect only what is explicitly stated or clearly verifiable from the advertisement – never assumptions based on nearby landmarks, agent branches, or general area knowledge."
+  ]
+ },
+ {
+  "title": "3. Property Details Validation",
+  "subsections": [
+   {
+    "title": "3.1 Area Validation",
+    "blocks": [
+     {
+      "kind": "li",
+      "text": "Area must be entered in square meters (sqm) and must match the value explicitly stated in the advertisement."
+     },
+     {
+      "kind": "li",
+      "text": "Area must be realistic relative to the declared property type and room count (e.g., a 1,500 sqm property with only 2 rooms is unrealistic and must be returned – see Section 9)."
+     },
+     {
+      "kind": "li",
+      "text": "If the area is not mentioned anywhere in the advertisement, do not estimate it. Treat this as missing critical information (see Section 9)."
+     }
+    ]
+   },
+   {
+    "title": "3.2 Property Type Validation",
+    "blocks": [
+     {
+      "kind": "li",
+      "text": "Property Type must match one of Dweller’s supported categories (e.g., Apartment, Villa, Floor, Building, Townhouse, Land, Office, Showroom, Warehouse). Penthouse / Other"
+     },
+     {
+      "kind": "li",
+      "text": "Apartment in villa  :  https://dwelleo.sa/ar/properties/1070"
+     },
+     {
+      "kind": "li",
+      "text": "Apartment in Building:  https://dwelleo.sa/ar/properties/1056"
+     },
+     {
+      "kind": "li",
+      "text": "Property Type must align with the wording used in the advertisement. If the description clearly states “Villa”, the listing must not be entered as “Apartment” (this is a Property Type Mismatch"
+     }
+    ]
+   },
+   {
+    "title": "3.3 Room Counting Rules",
+    "blocks": [
+     {
+      "kind": "p",
+      "text": "Room counts must reflect only the rooms explicitly described in the advertisement, following the rules below. Consistent room counting ensures listings are comparable and searchable across the platform."
+     },
+     {
+      "kind": "h3",
+      "text": "Rooms to Count"
+     },
+     {
+      "kind": "li",
+      "text": "Bedrooms / Master rooms  – count every bedroom explicitly mentioned (e.g., bedrooms”,"
+     },
+     {
+      "kind": "li",
+      "text": "Majlis – count every majlis (sitting/reception room) explicitly mentioned, including separate male and female majlis if both are stated."
+     },
+     {
+      "kind": "h3",
+      "text": "Rooms Not to Count"
+     },
+     {
+      "kind": "li",
+      "text": "Laundry rooms – do not include in the room count, even if explicitly mentioned."
+     },
+     {
+      "kind": "li",
+      "text": "Dining rooms – do not include in the room count, even if explicitly mentioned."
+     },
+     {
+      "kind": "li",
+      "text": "Storage rooms – do not include in the room count, even if explicitly mentioned."
+     },
+     {
+      "kind": "h3",
+      "text": "Dedicated Fields"
+     },
+     {
+      "kind": "li",
+      "text": "Maid's room – must be entered in its own dedicated field, not added to the general room count."
+     },
+     {
+      "kind": "li",
+      "text": "Driver's room – must be entered in its own dedicated field, not added to the general room count."
+     },
+     {
+      "kind": "p",
+      "text": "Worked Example:"
+     },
+     {
+      "kind": "p",
+      "text": "Advertisement text: “Villa with 4 bedrooms, 1 majlis, 1 dining room, 1 laundry room, 1 storage room, and a maid's room.”"
+     },
+     {
+      "kind": "li",
+      "text": "Room Count entered = 5 (4 bedrooms + 1 majlis)."
+     },
+     {
+      "kind": "li",
+      "text": "Dining room, laundry room, and storage room are excluded from the count."
+     },
+     {
+      "kind": "li",
+      "text": "Maid's room is entered separately in the dedicated “Maid's Room” field (set to “Yes” / 1), not included in the Room Count of 6."
+     }
+    ]
+   }
+  ],
+  "intro": [
+   "Property details – area, property type, and room counts – directly influence price-per-square-meter calculations, search filtering, and the realism of the listing. These fields must be entered accurately and consistently with the advertisement."
+  ]
+ },
+ {
+  "title": "4. Features & Amenities Validation",
+  "subsections": [
+   {
+    "title": "4.1 Core Rules",
+    "blocks": [
+     {
+      "kind": "p",
+      "text": "Rule 1:  Add only amenities that are explicitly mentioned in the advertisement text (title, description, or feature list)."
+     },
+     {
+      "kind": "p",
+      "text": "Rule 2:  Never assume the presence of an amenity based on images alone. An image showing a kitchen does not confirm “fitted kitchen appliances” unless stated in the text."
+     },
+     {
+      "kind": "p",
+      "text": "Rule 3:  If an amenity is described as under construction, not yet completed, or planned for the future, do not add it to the current amenities list."
+     }
+    ]
+   },
+   {
+    "title": "4.2 Examples",
+    "blocks": []
+   },
+   {
+    "title": "4.3 Additional Guidance",
+    "blocks": [
+     {
+      "kind": "li",
+      "text": "If the advertisement explicitly states an amenity is NOT available (e.g., “no parking”), do not add that amenity, and do not leave it ambiguous if a negative amenity field exists."
+     }
+    ]
+   }
+  ],
+  "intro": [
+   "Amenities (e.g., swimming pool, elevator, central air conditioning, private garden) shape client expectations and must be added with strict accuracy. Incorrect or assumed amenities are a leading cause of client complaints after a viewing."
+  ]
+ },
+ {
+  "title": "5. Image Quality Review",
+  "subsections": [
+   {
+    "title": "5.1 Rejection Criteria",
+    "blocks": [
+     {
+      "kind": "p",
+      "text": "Reject any image that falls into one or more of the following categories:"
+     },
+     {
+      "kind": "li",
+      "text": "Blurry images – out-of-focus, shaky, or low-sharpness photos where details cannot be clearly seen."
+     },
+     {
+      "kind": "li",
+      "text": "Pixelated images – images with visible compression artifacts, jagged edges, or resolution too low for the display size."
+     },
+     {
+      "kind": "li",
+      "text": "Low-quality mobile screenshots – images that are clearly screenshots of another app, website, or screen (visible UI elements, status bars, cropped interfaces)."
+     },
+     {
+      "kind": "li",
+      "text": "Images containing text – photos with overlaid text, captions, price tags, contact numbers, dates, or promotional banners burned into the image."
+     },
+     {
+      "kind": "li",
+      "text": "Competitor branding – images containing logos, watermarks, or branding from other real estate platforms, agencies, or marketing companies."
+     },
+     {
+      "kind": "li",
+      "text": ". Watermarks – any visible watermark ( Gemimini)"
+     },
+     {
+      "kind": "li",
+      "text": "An image with text"
+     }
+    ]
+   },
+   {
+    "title": "5.2 Acceptance Criteria",
+    "blocks": [
+     {
+      "kind": "p",
+      "text": "An image is acceptable for publishing on Dwelleo only if it meets all of the following:"
+     },
+     {
+      "kind": "li",
+      "text": "Resolution is sharp and clear at standard listing display sizes, with no visible blur or pixelation."
+     },
+     {
+      "kind": "li",
+      "text": "The image is an original property photograph (interior, exterior, or floor plan) – not a screenshot, stock photo unrelated to the property, or duplicate from another listing."
+     },
+     {
+      "kind": "li",
+      "text": "The image is free of any text overlays, stickers, stamps, dates, or captions."
+     },
+     {
+      "kind": "li",
+      "text": "The image is free of any third-party branding, watermarks, or logos other than Dwelleo's approved logo (see Section 8)."
+     },
+     {
+      "kind": "li",
+      "text": "The image accurately represents the property's current condition and matches the description (e.g., does not show a different unit, a model unit, or a finished space described as “under construction”)."
+     },
+     {
+      "kind": "li",
+      "text": "The image is correctly oriented (not rotated or upside down) and, where applicable, follows the landscape orientation requirement defined in Section 6."
+     },
+     {
+      "kind": "p",
+      "text": "Note:  Images that fail any single rejection criterion must not be published, even if the rest of the listing is fully compliant. The SA should request replacement images or proceed with AI enhancement only where permitted under Section 6."
+     }
+    ]
+   }
+  ],
+  "intro": [
+   "Images are the first impression of a listing and a major driver of client engagement. All images must meet the minimum quality standards below before a listing can be approved."
+  ]
+ },
+ {
+  "title": "6. AI Image Enhancement Guidelines",
+  "subsections": [
+   {
+    "title": "6.1 General Requirements (All Images)",
+    "blocks": [
+     {
+      "kind": "li",
+      "text": "Landscape orientation – all enhanced images must be output in landscape orientation to match the platform's gallery display standard."
+     },
+     {
+      "kind": "li",
+      "text": "Realism – enhanced images must look like authentic photographs of the actual property; avoid artificial, over-saturated, or “generated” appearances."
+     },
+     {
+      "kind": "li",
+      "text": "Text removal – any text, watermarks, stamps, or overlays present in the original image must be removed during enhancement."
+     },
+     {
+      "kind": "li",
+      "text": "Quality enhancement – improve sharpness, lighting, color balance, and resolution without altering the structure or layout of the property."
+     },
+     {
+      "kind": "li",
+      "text": "Preserve original structure – walls, room layout, windows, doors, fixed furniture, and architectural features must remain unchanged. AI enhancement must not add, remove, or relocate structural elements, rooms, or amenities."
+     }
+    ]
+   },
+   {
+    "title": "6.2 Interior Image Enhancement Prompt",
+    "blocks": [
+     {
+      "kind": "p",
+      "text": "Use the following prompt template for interior images (bedrooms, living rooms, kitchens, bathrooms, majlis, etc.):"
+     },
+     {
+      "kind": "p",
+      "text": "“Enhance this interior real estate photo. Improve lighting, sharpness, color balance, and overall image quality while keeping the result fully realistic and true to a real photograph. Output the image in landscape orientation. Remove any text, watermarks, stamps, or logos visible in the image. Do not add, remove, or move any furniture, fixtures, walls, doors, windows, or rooms. Do not change the layout, size, or structure of the space. The final image must accurately represent the original room as it currently exists.”"
+     }
+    ]
+   },
+   {
+    "title": "6.3 Exterior Image Enhancement Prompt",
+    "blocks": [
+     {
+      "kind": "p",
+      "text": "Use the following prompt template for exterior images (building facades, gardens, entrances, surroundings):"
+     },
+     {
+      "kind": "p",
+      "text": "“Enhance this exterior real estate photo. Improve lighting, sharpness, color balance, sky appearance, and overall image quality while keeping the result fully realistic and true to a real photograph. Output the image in landscape orientation. Remove any text, watermarks, stamps, or logos visible in the image. Do not add, remove, or alter the building's structure, facade, entrances, windows, fencing, landscaping, or surrounding elements. The final image must accurately represent the property's exterior as it currently exists.”"
+     }
+    ]
+   },
+   {
+    "title": "6.4 Boundaries of AI Enhancement",
+    "blocks": [
+     {
+      "kind": "li",
+      "text": "AI enhancement is for quality improvement only – it must never be used to add amenities (e.g., generating a pool, garden, or furniture that does not exist in the original image)."
+     },
+     {
+      "kind": "li",
+      "text": "If an image cannot be sufficiently enhanced to meet the acceptance criteria in Section 5 (e.g., the original is too damaged, too small, or shows the wrong property), it must be rejected and a replacement requested rather than artificially reconstructed."
+     },
+     {
+      "kind": "li",
+      "text": "Any AI enhancement activity must remain internal to the production process – enhancement prompts or AI-related notes must never appear in the published description (see Section 7)."
+     }
+    ]
+   }
+  ],
+  "intro": [
+   "AI enhancement may be used to improve usable images that are otherwise acceptable but suffer from minor quality issues (e.g., poor lighting, low resolution, minor clutter, or incorrect orientation). AI enhancement must never be used to fabricate features, rooms, or amenities that do not exist."
+  ]
+ },
+ {
+  "title": "7. Description Review",
+  "subsections": [
+   {
+    "title": "7.1 The Description Must",
+    "blocks": [
+     {
+      "kind": "li",
+      "text": "Be attractive – written in an engaging tone that highlights the property's key selling points without exaggeration or false claims."
+     },
+     {
+      "kind": "li",
+      "text": "Be professional – free of slang, excessive punctuation, emojis (unless aligned with brand guidelines), spelling errors, and informal language."
+     },
+     {
+      "kind": "li",
+      "text": "Explain the property clearly – structured so a reader can quickly understand the property type, size, layout, location, and condition."
+     },
+     {
+      "kind": "li",
+      "text": "Include important information – area, number of rooms, key amenities, location context, price/rental terms, and any unique features explicitly stated in the source material."
+     }
+    ]
+   },
+   {
+    "title": "7.2 The Description Must Not",
+    "blocks": [
+     {
+      "kind": "li",
+      "text": "Include phone numbers – no mobile numbers, landlines, WhatsApp numbers, or extensions of any kind.."
+     },
+     {
+      "kind": "li",
+      "text": "Include AI prompt text – no remnants of enhancement prompts, instructions, or placeholder text generated during AI-assisted content creation."
+     },
+     {
+      "kind": "li",
+      "text": "Mention AI enhancement – no references to images or descriptions being “AI-generated,” “enhanced,” or “edited” in any form."
+     },
+     {
+      "kind": "li",
+      "text": "."
+     }
+    ]
+   }
+  ],
+  "intro": [
+   "The property description is the primary written communication to potential clients. It must be engaging and informative while remaining strictly free of internal, personal, or AI-related content."
+  ]
+ },
+ {
+  "title": "8. Logo Placement",
+  "intro": [],
+  "subsections": [
+   {
+    "title": "8.1 Logo Placement Rules",
+    "blocks": [
+     {
+      "kind": "li",
+      "text": "\"The logo should be placed on the left side (either top or bottom left corner). Please make sure it's appropriately sized and blends well with the image.\""
+     },
+     {
+      "kind": "li",
+      "text": "Examples: ( Not Acceptable )"
+     },
+     {
+      "kind": "li",
+      "text": "The images are of good quality and the logo is correctly positioned:"
+     },
+     {
+      "kind": "p",
+      "text": "Main image:"
+     },
+     {
+      "kind": "p",
+      "text": "Use an attractive image as a primary photo."
+     },
+     {
+      "kind": "p",
+      "text": "The images are of good quality and the logo is correctly positioned"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "title": "9. Client Return Cases (Critical Cases)",
+  "subsections": [
+   {
+    "title": "9.1 General Rule",
+    "blocks": [
+     {
+      "kind": "p",
+      "text": "General Rule:  Any contradiction, unrealistic information, missing critical information, or inconsistency that affects the credibility, accuracy, or quality of the property listing must be returned to the client before publishing."
+     }
+    ]
+   },
+   {
+    "title": "9.2 Critical Case Categories and Examples",
+    "blocks": []
+   },
+   {
+    "title": "9.3 How to Process a Return",
+    "blocks": [
+     {
+      "kind": "li",
+      "text": "Identify the specific inconsistency, contradiction, or missing field using the categories above."
+     },
+     {
+      "kind": "li",
+      "text": "Document the issue clearly, referencing the exact text from the advertisement and the conflicting field value."
+     },
+     {
+      "kind": "li",
+      "text": "Return the listing to the client with a specific request (e.g., “Please confirm the correct district: description states Al Yasmin, while the listing field shows Al Narjis.”)."
+     },
+     {
+      "kind": "li",
+      "text": "Do not approve or publish the listing until the client provides a satisfactory resolution."
+     },
+     {
+      "kind": "li",
+      "text": "Once resolved, re-validate the affected fields against the rest of the listing before final approval."
+     }
+    ]
+   }
+  ],
+  "intro": [
+   "Certain issues are severe enough that a listing cannot proceed to publishing until the client resolves them. The SA must identify these cases during review and return the listing to the client with a clear explanation of the issue before any approval is granted."
+  ]
+ },
+ {
+  "title": "10. Final QA Checklist",
+  "subsections": [
+   {
+    "title": "10.1 Basic Information",
+    "blocks": [
+     {
+      "kind": "li",
+      "text": "☐  Listing Type (Buy/Rent) matches the advertisement wording, not just the price level."
+     },
+     {
+      "kind": "li",
+      "text": "☐  Price field matches the advertisement and aligns with the selected rental period."
+     },
+     {
+      "kind": "li",
+      "text": "☐  Price is a realistic, non-zero numeric value with no placeholders."
+     }
+    ]
+   },
+   {
+    "title": "10.2 Location",
+    "blocks": [
+     {
+      "kind": "li",
+      "text": "☐  City matches the property's actual location, not the agent's office location."
+     },
+     {
+      "kind": "li",
+      "text": "☐  District matches the advertisement exactly, or is left blank if not stated."
+     },
+     {
+      "kind": "li",
+      "text": "☐  Neighborhood is populated only if explicitly stated in the advertisement."
+     },
+     {
+      "kind": "li",
+      "text": "☐  City/District/Neighborhood fields are consistent with location references in the description."
+     }
+    ]
+   },
+   {
+    "title": "10.3 Property Details",
+    "blocks": [
+     {
+      "kind": "li",
+      "text": "☐  Area is entered in sqm and matches the advertisement; left blank (and flagged) if not mentioned."
+     },
+     {
+      "kind": "li",
+      "text": "☐  Area is realistic relative to the property type and room count."
+     },
+     {
+      "kind": "li",
+      "text": "☐  Property Type matches an approved category and aligns with the description."
+     },
+     {
+      "kind": "li",
+      "text": "☐  Room count includes bedrooms, majlis, and explicitly mentioned living rooms only."
+     },
+     {
+      "kind": "li",
+      "text": "☐  Laundry, dining, and storage rooms are excluded from the room count."
+     },
+     {
+      "kind": "li",
+      "text": "☐  Maid's room and driver's room are entered in their dedicated fields, not the general room count."
+     }
+    ]
+   },
+   {
+    "title": "10.4 Features & Amenities",
+    "blocks": [
+     {
+      "kind": "li",
+      "text": "☐  All listed amenities are explicitly mentioned in the advertisement text."
+     },
+     {
+      "kind": "li",
+      "text": "☐  No amenities described as “under construction” or “not yet completed” are included."
+     }
+    ]
+   },
+   {
+    "title": "10.5 Image Quality",
+    "blocks": [
+     {
+      "kind": "li",
+      "text": "☐  No blurry, pixelated, or low-resolution images are included."
+     },
+     {
+      "kind": "li",
+      "text": "☐  No mobile screenshots, text overlays, captions, or promotional banners are present."
+     },
+     {
+      "kind": "li",
+      "text": "☐  No competitor branding or third-party watermarks are visible."
+     },
+     {
+      "kind": "li",
+      "text": "☐  All images accurately represent the property's current condition."
+     }
+    ]
+   },
+   {
+    "title": "10.6 AI Image Enhancement",
+    "blocks": [
+     {
+      "kind": "li",
+      "text": "☐  Enhanced images are in landscape orientation."
+     },
+     {
+      "kind": "li",
+      "text": "☐  Enhanced images look realistic and natural, not artificial or over-processed."
+     },
+     {
+      "kind": "li",
+      "text": "☐  All text, watermarks, and stamps have been removed from enhanced images."
+     },
+     {
+      "kind": "li",
+      "text": "☐  Original structure, layout, and fixed features remain unchanged – no fabricated rooms or amenities."
+     }
+    ]
+   },
+   {
+    "title": "10.7 Description",
+    "blocks": [
+     {
+      "kind": "li",
+      "text": "☐  Description is attractive, professional, and free of spelling/grammar errors."
+     },
+     {
+      "kind": "li",
+      "text": "☐  Description clearly explains the property and includes all key information (area, rooms, amenities, location, price/terms)."
+     },
+     {
+      "kind": "li",
+      "text": "☐  Description contains no phone numbers or personal contact details."
+     },
+     {
+      "kind": "li",
+      "text": "☐  Description contains no AI prompt text or references to AI enhancement."
+     },
+     {
+      "kind": "li",
+      "text": "☐  Description contains no internal notes, draft markers, or QA comments."
+     }
+    ]
+   },
+   {
+    "title": "10.8 Logo",
+    "blocks": [
+     {
+      "kind": "li",
+      "text": "☐  Approved Dwelleo logo is used (current version, correct proportions)."
+     },
+     {
+      "kind": "li",
+      "text": "☐  Logo placement is consistent across all images and does not obstruct key visual elements."
+     },
+     {
+      "kind": "li",
+      "text": "☐  No competitor or third-party logos remain on any image."
+     }
+    ]
+   },
+   {
+    "title": "10.9 Critical Case Review",
+    "blocks": [
+     {
+      "kind": "li",
+      "text": "☐  No unrealistic area-to-room-count ratio is present."
+     },
+     {
+      "kind": "li",
+      "text": "☐  Price, location, room count, property type, furnishing status, and rental type are consistent across the description and structured fields."
+     },
+     {
+      "kind": "li",
+      "text": "☐  No critical information (area, price, property type, location) is missing."
+     },
+     {
+      "kind": "li",
+      "text": "☐  Any identified critical case has been returned to the client and resolved before approval."
+     },
+     {
+      "kind": "p",
+      "text": "Final Reminder:  A listing may be approved for publishing only after every item in this checklist has been verified. If any item fails, the listing must be corrected or returned to the client per Section 9 before approval is granted."
+     }
+    ]
+   }
+  ],
+  "intro": [
+   "Before approving any listing for publishing, the SA / QA Reviewer must complete the checklist below in full. Any unchecked or failed item must be resolved – either corrected directly (where permitted) or returned to the client (see Section 9) – before the listing proceeds to publishing."
+  ]
+ }
+];
+
+const SECTION_META = [
+  {ar:"Scope & purpose", icon:"0"},
+  {ar:"Buy vs. rent classification", icon:"1"},
+  {ar:"City, district, neighborhood", icon:"2"},
+  {ar:"Area, type, room counts", icon:"3"},
+  {ar:"Amenities & features", icon:"4"},
+  {ar:"Photo quality standards", icon:"5"},
+  {ar:"AI enhancement rules", icon:"6"},
+  {ar:"Description copywriting", icon:"7"},
+  {ar:"Logo placement", icon:"8"},
+  {ar:"Escalating to the client", icon:"9"},
+  {ar:"Pre-publish checklist", icon:"10"},
+];
+
+const ADMIN_PIN = "2468"; // change this in the code if needed
+let isAdmin = false;
+let notesStore = {}; // { "sIdx-subIdx": [ {id, text, ts} ] }
+
+/* ================= STORAGE ================= */
+async function loadNotes(){
+  try{
+    const res = await window.storage.get('kbs-admin-notes', true);
+    notesStore = res && res.value ? JSON.parse(res.value) : {};
+  }catch(e){ notesStore = {}; }
+}
+async function saveNotes(){
+  try{
+    await window.storage.set('kbs-admin-notes', JSON.stringify(notesStore), true);
+  }catch(e){ showToast('Could not save the note — please try again'); }
+}
+
+/* ================= RENDER ================= */
+function escapeHtml(s){
+  return s.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function renderNav(){
+  const nav = document.getElementById('navList');
+  nav.innerHTML = KBS_DATA.map((s,i)=>{
+    const meta = SECTION_META[i] || {ar:'', icon:i};
+    const count = countNotesInSection(i);
+    return `<button class="nav-item${i===0?' active':''}" data-idx="${i}">
+      <span class="nav-num">${meta.icon}</span>
+      <span class="nav-labels">
+        <div class="en-title">${escapeHtml(stripNum(s.title))}</div>
+        <div class="ar-title">${escapeHtml(meta.ar)}</div>
+      </span>
+      ${count? `<span class="note-badge">${count}+</span>`:''}
+    </button>`;
+  }).join('');
+  nav.querySelectorAll('.nav-item').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.getElementById(`sec-${btn.dataset.idx}`).scrollIntoView({behavior:'smooth', block:'start'});
+      closeSidebar();
+    });
+  });
+}
+
+function stripNum(title){
+  return title.replace(/^\d+\.\s*/, '');
+}
+
+function countNotesInSection(sIdx){
+  let c = 0;
+  Object.keys(notesStore).forEach(k=>{
+    if(k.startsWith(sIdx+'-')) c += notesStore[k].length;
+  });
+  return c;
+}
+
+function blockHtml(b, isChecklist){
+  if(b.kind === 'h3'){
+    return `<div class="block-h3">${escapeHtml(b.text)}</div>`;
+  }
+  if(b.kind === 'li'){
+    if(isChecklist && b.text.includes('☐')){
+      const txt = b.text.replace('☐','').trim();
+      return {checklist: txt};
+    }
+    return {li: b.text};
+  }
+  return `<div class="block-p">${escapeHtml(b.text)}</div>`;
+}
+
+function renderBlocks(blocks, sectionTitle){
+  const isChecklist = sectionTitle.startsWith('10.');
+  let html = '';
+  let liBuffer = [];
+  let clBuffer = [];
+
+  function flushLi(){
+    if(liBuffer.length){
+      html += `<ul class="block-list">${liBuffer.map(t=>`<li>${escapeHtml(t)}</li>`).join('')}</ul>`;
+      liBuffer = [];
+    }
+  }
+  function flushCl(){
+    if(clBuffer.length){
+      html += clBuffer.map((t,i)=>`<div class="checklist-item" data-cl="1"><span class="box"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12l5 5L20 6" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>${escapeHtml(t)}</span></div>`).join('');
+      clBuffer = [];
+    }
+  }
+
+  blocks.forEach(b=>{
+    const r = blockHtml(b, isChecklist);
+    if(typeof r === 'string'){
+      flushLi(); flushCl();
+      html += r;
+    } else if(r.checklist !== undefined){
+      flushLi();
+      clBuffer.push(r.checklist);
+    } else if(r.li !== undefined){
+      flushCl();
+      liBuffer.push(r.li);
+    }
+  });
+  flushLi(); flushCl();
+
+  if(!blocks.length){
+    html = `<div class="empty-block">No additional items recorded for this item yet.</div>`;
+  }
+  return html;
+}
+
+function renderNotesHtml(sIdx, subIdx){
+  const key = `${sIdx}-${subIdx}`;
+  const notes = notesStore[key] || [];
+  if(!notes.length) return '';
+  return `<div class="notes">${notes.map(n=>`
+    <div class="note">
+      <div class="txt">
+        ${escapeHtml(n.text)}
+        <div class="meta">Added by admin · ${n.ts}</div>
+      </div>
+      ${isAdmin ? `<button class="del" data-note-id="${n.id}" data-key="${key}" title="Delete">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>` : ''}
+    </div>`).join('')}</div>`;
+}
+
+function renderSections(){
+  const root = document.getElementById('sectionsRoot');
+  root.innerHTML = KBS_DATA.map((s,i)=>{
+    const meta = SECTION_META[i] || {ar:'', icon:i};
+    const intro = (s.intro||[]).map(t=>`<div class="section-intro">${escapeHtml(t)}</div>`).join('');
+    const subs = (s.subsections||[]).map((ss,j)=>{
+      return `<div class="card" data-searchable="1">
+        <div class="card-head">
+          <h3>${escapeHtml(ss.title)}</h3>
+          ${isAdmin ? `<button class="add-note-btn" data-add="${i}-${j}">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+            Add note
+          </button>` : ''}
+        </div>
+        ${renderBlocks(ss.blocks||[], ss.title)}
+        <div id="notesWrap-${i}-${j}">${renderNotesHtml(i,j)}</div>
+        <div class="add-note-form" id="form-${i}-${j}">
+          <textarea placeholder="Add a note, exception, or real-world case for this item…" id="ta-${i}-${j}"></textarea>
+          <div class="row">
+            <button class="cancel" data-cancel="${i}-${j}">Cancel</button>
+            <button class="save" data-save="${i}-${j}">Save note</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+
+    return `<section id="sec-${i}">
+      <div class="section-head">
+        <div class="badge">${meta.icon}</div>
+        <div>
+          <h2>${escapeHtml(stripNum(s.title))}</h2>
+          <div class="ar-sub">${escapeHtml(meta.ar)}</div>
+        </div>
+      </div>
+      ${intro}
+      ${subs}
+    </section>`;
+  }).join('');
+
+  attachContentEvents();
+  updateScrollSpy();
+}
+
+function attachContentEvents(){
+  document.querySelectorAll('[data-add]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const key = btn.dataset.add;
+      document.getElementById(`form-${key}`).classList.add('open');
+      document.getElementById(`ta-${key}`).focus();
+    });
+  });
+  document.querySelectorAll('[data-cancel]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const key = btn.dataset.cancel;
+      document.getElementById(`form-${key}`).classList.remove('open');
+      document.getElementById(`ta-${key}`).value='';
+    });
+  });
+  document.querySelectorAll('[data-save]').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      const key = btn.dataset.save;
+      const ta = document.getElementById(`ta-${key}`);
+      const text = ta.value.trim();
+      if(!text) return;
+      const [sIdx, subIdx] = key.split('-');
+      const storeKey = `${sIdx}-${subIdx}`;
+      if(!notesStore[storeKey]) notesStore[storeKey] = [];
+      notesStore[storeKey].push({
+        id: Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+        text,
+        ts: new Date().toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'})
+      });
+      btn.disabled = true; btn.textContent = 'Saving…';
+      await saveNotes();
+      renderSections();
+      renderNav();
+      showToast('Note saved — visible to anyone who opens this guide');
+    });
+  });
+  document.querySelectorAll('.del').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      const key = btn.dataset.key;
+      const id = btn.dataset.noteId;
+      notesStore[key] = (notesStore[key]||[]).filter(n=>n.id!==id);
+      await saveNotes();
+      renderSections();
+      renderNav();
+      showToast('Note deleted');
+    });
+  });
+  document.querySelectorAll('.checklist-item').forEach(el=>{
+    el.addEventListener('click', ()=> el.classList.toggle('checked'));
+  });
+}
+
+/* ================= SEARCH ================= */
+function normalize(s){ return (s||'').toLowerCase(); }
+document.getElementById('searchInput').addEventListener('input', (e)=>{
+  const q = normalize(e.target.value.trim());
+  document.querySelectorAll('#sectionsRoot > section').forEach(sec=>{
+    const text = normalize(sec.textContent);
+    let anyVisibleCard = false;
+    sec.querySelectorAll('.card').forEach(card=>{
+      const match = !q || normalize(card.textContent).includes(q);
+      card.style.display = match ? '' : 'none';
+      if(match) anyVisibleCard = true;
+    });
+    const introMatch = !q || text.includes(q);
+    sec.style.display = (q && !anyVisibleCard && !introMatch) ? 'none' : '';
+  });
+});
+
+/* ================= MODE SWITCH ================= */
+const btnAgent = document.getElementById('btnAgent');
+const btnAdmin = document.getElementById('btnAdmin');
+const pinOverlay = document.getElementById('pinOverlay');
+const pinInput = document.getElementById('pinInput');
+const pinErr = document.getElementById('pinErr');
+
+btnAgent.addEventListener('click', ()=>{
+  isAdmin = false;
+  btnAgent.classList.add('active');
+  btnAdmin.classList.remove('active');
+  renderSections();
+});
+btnAdmin.addEventListener('click', ()=>{
+  if(isAdmin){ return; }
+  pinOverlay.classList.add('open');
+  pinInput.value=''; pinErr.classList.remove('show');
+  setTimeout(()=>pinInput.focus(), 50);
+});
+document.getElementById('pinCancel').addEventListener('click', ()=> pinOverlay.classList.remove('open'));
+document.getElementById('pinGo').addEventListener('click', tryPin);
+pinInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter') tryPin(); });
+
+function tryPin(){
+  if(pinInput.value === ADMIN_PIN){
+    isAdmin = true;
+    pinOverlay.classList.remove('open');
+    btnAdmin.classList.add('active');
+    btnAgent.classList.remove('active');
+    renderSections();
+    showToast('Signed in as admin — additions will appear on every device');
+  } else {
+    pinErr.classList.add('show');
+  }
+}
+
+/* ================= SIDEBAR (mobile) ================= */
+const sidebar = document.getElementById('sidebar');
+const scrim = document.getElementById('scrim');
+document.getElementById('hamburger').addEventListener('click', ()=>{
+  sidebar.classList.add('open'); scrim.classList.add('show');
+});
+scrim.addEventListener('click', closeSidebar);
+function closeSidebar(){ sidebar.classList.remove('open'); scrim.classList.remove('show'); }
+
+function updateScrollSpy(){
+  const sections = document.querySelectorAll('#sectionsRoot > section');
+  const navItems = document.querySelectorAll('.nav-item');
+  const obs = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        const idx = entry.target.id.split('-')[1];
+        navItems.forEach(n=>n.classList.toggle('active', n.dataset.idx===idx));
+      }
+    });
+  }, {rootMargin:'-20% 0px -70% 0px'});
+  sections.forEach(s=>obs.observe(s));
+}
+
+/* ================= TOAST ================= */
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> t.classList.remove('show'), 2800);
+}
+
+/* ================= INIT ================= */
+(async function init(){
+  await loadNotes();
+  renderNav();
+  renderSections();
+})();
+</script>
+</body>
+</html>
